@@ -23,23 +23,16 @@ function notFound(res, message = "Risorsa non trovata") {
 // logica index
 function index(req, res) {
 
-    /* let filteredPosts = posts;
 
-    if (req.query.tags) {
-        filteredPosts = posts.filter(
-            post => post.tags.includes(req.query.tags)
-        );
-    }
-
-    res.json(filteredPosts) */
 
     //preparo la query
 
-    const sql = 'SELECT * FROM posts'
+    const sql = 'SELECT * FROM posts';
 
     // eseguire la query
     connection.query(sql, (err, results) => {
         if (err) return res.status(500).json({ error: 'Database query failed' });
+
         res.json(results);
     });
 }
@@ -151,24 +144,14 @@ function modify(req, res) {
 // logica destroy
 function destroy(req, res) {
 
-    // prendo id dall'URL e lo trasformiamo in un numero
-    const id = parseId(req);
+    // recuperiamo l'id dall' URL 
+    const { id } = req.params;
 
 
-    // cerco il post con l'id corrispondente
-    const post = findPostByID(id);
-
-    // controllo se il post esiste
-
-    if (!post) {
-        return notFound(res)
-    }
-
-    // rimuovo il post
-    posts.splice(posts.indexOf(post), 1);
-
-    res.json(posts);
-
+    connection.query('DELETE FROM posts WHERE id = ?', [id], (err) => {
+        if (err) return res.status(500).json({ error: 'Failed to delete post' });
+        res.sendStatus(204)
+    });
 }
 
 module.exports = { index, show, create, update, destroy, modify }
