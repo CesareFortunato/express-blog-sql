@@ -1,5 +1,7 @@
 const posts = require('../data/postsData');
 
+// importo db
+const connection = require('../data/db');
 
 
 // funzione per centralizzare parseInt dell'ID
@@ -21,20 +23,25 @@ function notFound(res, message = "Risorsa non trovata") {
 // logica index
 function index(req, res) {
 
-    // creo nuova var per il filtro
-    let filteredPosts = posts;
+    /* let filteredPosts = posts;
 
-    // filtro l'array
     if (req.query.tags) {
         filteredPosts = posts.filter(
             post => post.tags.includes(req.query.tags)
         );
     }
 
+    res.json(filteredPosts) */
 
+    //preparo la query
 
-    res.json(filteredPosts)
+    const sql = 'SELECT * FROM posts'
 
+    // eseguire la query
+    connection.query(sql, (err, results) => {
+        if (err) return res.status(500).json({ error: 'Database query failed' });
+        res.json(results);
+    });
 }
 
 // logica show
